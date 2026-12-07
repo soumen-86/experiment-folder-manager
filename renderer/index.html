@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>Experiment Folder Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-header">
+    <nav class="tabs" id="nav-tabs">
+      <button class="tab-btn active" data-tab="select" data-i18n="tab.select">選択</button>
+      <button class="tab-btn" data-tab="setup" data-i18n="tab.setup">構成</button>
+      <button class="tab-btn" data-tab="status" data-i18n="tab.status">状態</button>
+      <button class="tab-btn" data-tab="log" data-i18n="tab.log">ログ</button>
+      <button class="tab-btn" data-tab="settings" data-i18n="tab.settings">設定</button>
+    </nav>
+    <button class="pin-btn" id="btn-pin" title="Always on Top">PIN</button>
+  </header>
+
+  <main class="content">
+    <!-- SELECT TAB -->
+    <section id="tab-select" class="tab-panel active">
+      <div class="wheel-stage" id="wheel-stage"></div>
+
+      <div class="target-box" id="target-box">
+        <div class="target-meta">
+          <span class="target-count" id="target-count">- / -</span>
+          <div class="target-actions-inline">
+            <button class="btn-sm" id="btn-skip-toggle" data-i18n="select.skip">スキップ</button>
+            <button class="btn-sm" id="btn-open-current" data-i18n="common.open">開く</button>
+          </div>
+        </div>
+        <div class="path-row">
+          <input type="text" class="path-input" id="current-path" readonly />
+          <button class="btn-primary" id="btn-copy-path" data-i18n="common.copy">コピー</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP TAB -->
+    <section id="tab-setup" class="tab-panel">
+      <div class="setup-scroll">
+        <div class="setup-section">
+          <div class="row-inline space-between">
+            <div class="row-inline">
+              <select id="profile-select" class="input-sm"></select>
+              <button class="btn-sm" id="btn-profile-new" data-i18n="setup.new">新規</button>
+              <button class="btn-sm" id="btn-profile-rename" data-i18n="setup.rename">名前変更</button>
+              <button class="btn-sm text-danger" id="btn-profile-del" data-i18n="setup.delete">削除</button>
+            </div>
+            <span class="badge-muted" id="combo-total">0</span>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <div class="field-row">
+            <label class="field-label" data-i18n="setup.root">保存先</label>
+            <div class="row-inline flex-1">
+              <input type="text" id="setup-root-path" class="input-sm flex-1" placeholder="C:\..." />
+              <button class="btn-sm" id="btn-browse-root" data-i18n="common.browse">参照</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <div class="table-tabs-bar mb-6" id="setup-table-tabs"></div>
+
+          <div class="field-row mb-6" id="setup-attach-row">
+            <label class="field-label" data-i18n="setup.attachTo">配置先</label>
+            <select id="setup-attach-select" class="input-sm flex-1"></select>
+          </div>
+
+          <div class="field-row mb-6">
+            <label class="field-label" data-i18n="setup.rule">完了条件</label>
+            <div class="row-inline flex-1">
+              <input type="number" id="setup-req-count" class="input-sm w-70" min="1" value="1" />
+              <div class="ext-combo">
+                <input type="text" id="setup-req-ext" class="input-sm w-120" placeholder=".tif / 検索..." autocomplete="off" />
+                <div class="ext-dropdown" id="ext-dropdown"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-editor-layout">
+            <div class="table-main-col">
+              <div class="table-wrap">
+                <table class="grid-table" id="setup-table" tabindex="0"></table>
+              </div>
+              <div class="row-controls-bottom">
+                <button class="btn-xs" id="btn-add-row">+</button>
+              </div>
+            </div>
+            <div class="col-controls-right">
+              <button class="btn-xs" id="btn-add-col">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button class="btn-primary flex-1" id="btn-apply-create" data-i18n="setup.applyCreate">保存して作成</button>
+      </div>
+    </section>
+
+    <!-- STATUS TAB -->
+    <section id="tab-status" class="tab-panel">
+      <div class="toolbar">
+        <div class="row-inline">
+          <div class="segmented">
+            <button class="seg-btn active" data-view="tree" data-i18n="status.tree">ツリー</button>
+            <button class="seg-btn" data-view="table" data-i18n="status.table">表</button>
+          </div>
+          <select id="status-table-filter" class="input-sm" style="display:none;"></select>
+        </div>
+        <div class="row-inline">
+          <div class="zoom-controls" id="status-zoom-controls">
+            <button class="btn-xs" id="btn-zoom-out">-</button>
+            <span class="zoom-label" id="zoom-label">100%</span>
+            <button class="btn-xs" id="btn-zoom-in">+</button>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" id="status-incomplete-only" />
+            <span data-i18n="status.incompleteOnly">未達のみ</span>
+          </label>
+          <button class="btn-sm" id="btn-status-refresh" data-i18n="common.refresh">更新</button>
+        </div>
+      </div>
+      <div id="status-container" class="status-container"></div>
+    </section>
+
+    <!-- LOG TAB -->
+    <section id="tab-log" class="tab-panel">
+      <div class="toolbar">
+        <span class="section-title" data-i18n="tab.log">ログ</span>
+        <button class="btn-sm" id="btn-clear-log" data-i18n="log.clear">消去</button>
+      </div>
+      <div class="log-list" id="log-list"></div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="setup-section">
+        <div class="field-row">
+          <label class="field-label" data-i18n="settings.lang">言語</label>
+          <select id="set-lang" class="input-sm">
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label class="field-label" data-i18n="settings.autoCopy">自動コピー</label>
+          <label class="check-label">
+            <input type="checkbox" id="set-auto-copy" />
+            <span data-i18n="settings.enabled">有効</span>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field-label" data-i18n="settings.colorDone">達成色</label>
+          <input type="color" id="set-color-done" class="color-input" />
+        </div>
+        <div class="field-row">
+          <label class="field-label" data-i18n="settings.colorPending">未達色</label>
+          <input type="color" id="set-color-pending" class="color-input" />
+        </div>
+        <div class="field-row">
+          <label class="field-label" data-i18n="settings.data">データ</label>
+          <div class="row-inline">
+            <button class="btn-sm" id="btn-open-store" data-i18n="settings.openFolder">保存先を開く</button>
+            <button class="btn-sm" id="btn-reset-colors" data-i18n="settings.resetColor">色リセット</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
