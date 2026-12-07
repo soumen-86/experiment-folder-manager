@@ -138,7 +138,12 @@ ipcMain.handle('store:path', () => STORE_PATH);
 
 ipcMain.handle('window:set-pin', (_e, flag) => {
   if (mainWindow) {
-    mainWindow.setAlwaysOnTop(Boolean(flag));
+    const next = Boolean(flag);
+    mainWindow.setAlwaysOnTop(next);
+    if (!next) {
+      mainWindow.moveTop();
+      mainWindow.focus();
+    }
     return mainWindow.isAlwaysOnTop();
   }
   return false;
